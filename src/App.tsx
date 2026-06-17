@@ -47,7 +47,7 @@ function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
+      <header className={`app-header ${isLoading ? 'generating' : ''}`}>
         <div className="brand-mark">RC</div>
         <div className="header-copy">
           <span className="eyebrow">React Component Generator</span>
