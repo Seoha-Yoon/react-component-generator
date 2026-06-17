@@ -670,9 +670,48 @@ body {
   font-weight: 750;
 }
 
+.viewport-switcher {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-viewport {
+  min-height: 30px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.btn-viewport:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.btn-viewport--active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .preview-content {
   padding: 18px;
   background: #ffffff;
+}
+
+.preview-viewport-wrapper {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
 }
 
 .preview-render {
@@ -688,6 +727,7 @@ body {
   background-size: 28px 28px;
   border: 1px solid var(--line);
   border-radius: 8px;
+  flex-shrink: 0;
 }
 
 .preview-error {
