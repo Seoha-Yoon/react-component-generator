@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { GeneratedComponent } from '../types';
+import type { GeneratedComponent, Viewport } from '../types';
 import { LivePreview } from './LivePreview';
 import { CodeView } from './CodeView';
 
@@ -7,12 +7,13 @@ interface ComponentCardProps {
   component: GeneratedComponent;
   onRemove: (id: string) => void;
   onRegenerate: (prompt: string) => void;
+  onViewportChange: (id: string, viewport: Viewport) => void;
   isLoading: boolean;
 }
 
 type Tab = 'preview' | 'code';
 
-export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: ComponentCardProps) {
+export function ComponentCard({ component, onRemove, onRegenerate, onViewportChange, isLoading }: ComponentCardProps) {
   const [activeTab, setActiveTab] = useState<Tab>('preview');
   const [previewKey, setPreviewKey] = useState(0);
   const createdAt = component.createdAt.toLocaleTimeString('ko-KR', {
@@ -67,7 +68,12 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
       </div>
       <div className="card-content">
         {activeTab === 'preview' ? (
-          <LivePreview key={previewKey} code={component.code} />
+          <LivePreview
+            key={previewKey}
+            code={component.code}
+            viewport={component.viewport}
+            onViewportChange={(v) => onViewportChange(component.id, v)}
+          />
         ) : (
           <CodeView code={component.code} />
         )}

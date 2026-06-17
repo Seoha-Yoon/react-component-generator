@@ -1,19 +1,43 @@
-import { useState, useCallback } from 'react';
-import type { GeneratedComponent, Provider } from '../types';
+import { useState, useCallback, useEffect } from 'react';
+import type { GeneratedComponent, Provider, Viewport } from '../types';
+
+const STORAGE_KEY = 'rcg_components';
+
+function toStorable(components: GeneratedComponent[]) {
+  return components.map(c => ({ ...c, createdAt: c.createdAt.toISOString() }));
+}
+
+function fromStorage(): GeneratedComponent[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Array<
+      Omit<GeneratedComponent, 'createdAt'> & { createdAt: string }
+    >;
+    return parsed.map(c => ({ viewport: 'desktop', ...c, createdAt: new Date(c.createdAt) }));
+  } catch {
+    return [];
+  }
+}
 
 interface UseComponentGeneratorReturn {
   components: GeneratedComponent[];
   isLoading: boolean;
   error: string | null;
   generate: (prompt: string, apiKey: string | undefined, provider: Provider) => Promise<void>;
+  updateViewport: (id: string, viewport: Viewport) => void;
   removeComponent: (id: string) => void;
   clearAll: () => void;
 }
 
 export function useComponentGenerator(): UseComponentGeneratorReturn {
-  const [components, setComponents] = useState<GeneratedComponent[]>([]);
+  const [components, setComponents] = useState<GeneratedComponent[]>(fromStorage);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toStorable(components)));
+  }, [components]);
 
   const generate = useCallback(async (prompt: string, apiKey: string | undefined, provider: Provider) => {
     setIsLoading(true);
@@ -37,6 +61,7 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
         prompt,
         code: data.code,
         createdAt: new Date(),
+        viewport: 'desktop',
       };
 
       setComponents((prev) => [newComponent, ...prev]);
@@ -48,6 +73,12 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
     }
   }, []);
 
+  const updateViewport = useCallback((id: string, viewport: Viewport) => {
+    setComponents(prev =>
+      prev.map(c => c.id === id ? { ...c, viewport } : c)
+    );
+  }, []);
+
   const removeComponent = useCallback((id: string) => {
     setComponents((prev) => prev.filter((c) => c.id !== id));
   }, []);
@@ -56,5 +87,5 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
     setComponents([]);
   }, []);
 
-  return { components, isLoading, error, generate, removeComponent, clearAll };
+  return { components, isLoading, error, generate, updateViewport, removeComponent, clearAll };
 }
