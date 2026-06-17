@@ -13,12 +13,14 @@ const PROVIDER_CONFIG = {
 function App() {
   const [apiKey, setApiKey] = useState('');
   const [showKey, setShowKey] = useState(false);
-  const [provider, setProvider] = useState<Provider>('google');
+  const [provider, setProvider] = useState<Provider>(() =>
+    (localStorage.getItem('rcg_provider') as Provider) ?? 'google'
+  );
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
   });
-  const { components, isLoading, error, generate, removeComponent, clearAll } =
+  const { components, isLoading, error, generate, updateViewport, removeComponent, clearAll } =
     useComponentGenerator();
 
   useEffect(() => {
@@ -40,6 +42,7 @@ function App() {
 
   const handleProviderChange = (newProvider: Provider) => {
     setProvider(newProvider);
+    localStorage.setItem('rcg_provider', newProvider);
     setApiKey('');
   };
 
@@ -174,6 +177,7 @@ function App() {
               component={component}
               onRemove={removeComponent}
               onRegenerate={handleGenerate}
+              onViewportChange={updateViewport}
               isLoading={isLoading}
             />
           ))}
